@@ -1,0 +1,35 @@
+name: Build APK (Android)
+
+# Gera o APK na nuvem do GitHub, sem instalar a Unity no PC.
+# Requer os secrets UNITY_LICENSE, UNITY_EMAIL e UNITY_PASSWORD (veja README, "Opcao B").
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-Android-
+
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 2022.3.22f1
+          targetPlatform: Android
+          buildMethod: RobRunLite.EditorTools.RobRunUnityProjectBuilder.BuildAndroidBatch
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RobRunLite-APK
+          path: Builds/RobRunLite.apk
